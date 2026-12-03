@@ -188,6 +188,7 @@ Item {
         // 多点触控区域，处理触摸屏上的点击、双击、长按事件
         MultiPointTouchArea {
             id: multiPointTouchArea
+            Accessible.name: "ImageTouchInteractionArea"
 
             // 当前实时触摸点数
             property int currentTouchPointsCount: 0

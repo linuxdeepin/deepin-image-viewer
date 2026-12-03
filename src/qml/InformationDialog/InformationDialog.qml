@@ -37,6 +37,7 @@ DialogWindow {
     width: 280
 
     header: DialogTitleBar {
+        Accessible.name: "ImageInfoDialogTitleBar"
         property string title: fileName
 
         enableInWindowBlendBlur: false

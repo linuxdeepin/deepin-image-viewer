@@ -8,6 +8,7 @@ import org.deepin.dtk 1.0
 
 Rectangle {
     id: root
+    Accessible.name: "LiveTextBlock"
 
     property var charLocations: new Array
     property int endCharIndex: -1

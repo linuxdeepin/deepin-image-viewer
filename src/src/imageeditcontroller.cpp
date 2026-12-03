@@ -236,9 +236,9 @@ bool ImageEditController::saveComposite(const QUrl &destination, const QVariantL
                                  Qt::AlignCenter,
                                  QString::number(annotation.value(QStringLiteral("number")).toInt()));
             } else {
-                font.setPixelSize(qMax(1, qRound(textBounds.height() * 0.8)));
+                font.setPixelSize(20);
                 painter.setFont(font);
-                painter.drawText(textBounds, Qt::AlignLeft | Qt::AlignVCenter,
+                painter.drawText(textBounds.topLeft(),
                                  annotation.value(QStringLiteral("text")).toString());
             }
         } else {

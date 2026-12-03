@@ -12,6 +12,7 @@ Control {
     id: control
 
     property Component action: ActionButton {
+        Accessible.name: "FileNameEditButton"
         Layout.alignment: Qt.AlignRight
         visible: showPicLabel.visible
 
