@@ -9,6 +9,7 @@ import org.deepin.image.viewer 1.0 as IV
 
 Item {
     id: sliderShow
+    Accessible.name: "SlideShowContainer"
 
     property bool autoRun: false
 

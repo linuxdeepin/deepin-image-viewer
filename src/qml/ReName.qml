@@ -42,6 +42,7 @@ DialogWindow {
 
     // 调整默认的 titlebar
     header: DialogTitleBar {
+        Accessible.name: "RenameDialogTitleBar"
         // BugFix: 暂时屏蔽 Blur 效果，待 DTK 修复 D.InWindowBlur 后恢复
         enableInWindowBlendBlur: false
         // 仅保留默认状态，否则 hover 上会有变化效果
