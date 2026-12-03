@@ -323,6 +323,7 @@ Item {
     // 图片滑动视图
     PathView {
         id: view
+        Accessible.name: "View"
 
         // 当前展示的 Image 图片对象，空图片、错误图片、消失图片等异常为 undefined
         // 此图片信息用于外部交互缩放、导航窗口等，已标识类型，使用 null !== currentImage 判断
