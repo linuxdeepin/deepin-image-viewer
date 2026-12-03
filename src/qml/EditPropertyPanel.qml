@@ -162,6 +162,7 @@ DTK.Control {
 
                 delegate: Rectangle {
                     id: swatch
+                    Accessible.name: "Swatch"
                     required property string modelData
                     readonly property bool selected: propertyPanel.currentColor.toString().toLowerCase() === modelData
 
@@ -257,6 +258,7 @@ DTK.Control {
             }
             DTK.Slider {
                 id: effectSlider
+                Accessible.name: "EffectSlider"
 
                 from: 0
                 height: 36
@@ -295,6 +297,7 @@ DTK.Control {
             ThicknessDot { }
             DTK.Slider {
                 id: strokeSlider
+                Accessible.name: "StrokeSlider"
 
                 from: 1
                 height: 36

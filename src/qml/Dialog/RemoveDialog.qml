@@ -26,6 +26,7 @@ DialogWindow {
     width: 400
 
     header: DialogTitleBar {
+        Accessible.name: "DialogTitleBar"
         enableInWindowBlendBlur: false
 
         // 仅保留默认状态，否则 hover 上会有变化效果

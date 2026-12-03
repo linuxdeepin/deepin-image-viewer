@@ -48,6 +48,7 @@ DTK.DialogWindow {
     width: 400
 
     header: DTK.DialogTitleBar {
+        Accessible.name: "DTKDialogTitleBar"
         enableInWindowBlendBlur: true
         icon.mode: DTK.DTK.NormalState
         icon.name: "deepin-image-viewer"

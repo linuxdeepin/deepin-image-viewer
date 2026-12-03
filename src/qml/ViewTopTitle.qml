@@ -128,6 +128,7 @@ Rectangle {
 
         sourceComponent: TitleBar {
             id: titlebar
+            Accessible.name: "Titlebar"
 
             property Palette defaultTextColor: Palette {
                 normal: Qt.rgba(0, 0, 0, 0.7)

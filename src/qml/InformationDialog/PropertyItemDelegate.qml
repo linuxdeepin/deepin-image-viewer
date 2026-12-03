@@ -13,6 +13,7 @@ Control {
     id: control
 
     property Component action: ActionButton {
+        Accessible.name: "ActionButton_2"
         Layout.alignment: Qt.AlignRight
         visible: control.iconName
 

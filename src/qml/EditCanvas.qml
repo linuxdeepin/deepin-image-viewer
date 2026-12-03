@@ -633,6 +633,7 @@ Item {
 
     Canvas {
         id: drawingCanvas
+        Accessible.name: "DrawingCanvas"
 
         property var activePoints: []
         property string interaction: ""
