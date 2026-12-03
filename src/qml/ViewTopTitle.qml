@@ -128,6 +128,7 @@ Rectangle {
 
         sourceComponent: TitleBar {
             id: titlebar
+            Accessible.name: "ImageViewerTopTitleBar"
 
             property Palette defaultTextColor: Palette {
                 normal: Qt.rgba(0, 0, 0, 0.7)

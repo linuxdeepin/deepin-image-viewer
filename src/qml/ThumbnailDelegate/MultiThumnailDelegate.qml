@@ -78,6 +78,7 @@ BaseThumbnailDelegate {
 
         delegate: Item {
             id: delegateItem
+            Accessible.name: "ThumbnailFrameDelegate"
 
             height: listView.height
             width: listView.preferredItemWidth
