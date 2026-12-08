@@ -46,11 +46,19 @@ QImageIOPlugin::Capabilities
 FreeimageQt5Plugin::capabilities(QIODevice *device, const QByteArray &format) const
 {
     Capabilities cap;
-    if (keys().contains(format.toUpper()) ||
+    const bool isRaw = keys().contains(format.toUpper());
+    if (isRaw ||
             format == "tif" ||
             format == "tiff") {
-        if (device->isReadable() && RawIOHandler::canRead(device))
+        // device is null when Qt enumerates the supported formats (for example
+        // QImageReader::supportedImageFormats()): answer from the format alone.
+        // TIFF is only claimed after sniffing the content, so skip it then.
+        if (!device) {
+            if (isRaw)
+                cap |= CanRead;
+        } else if (device->isReadable() && RawIOHandler::canRead(device)) {
             cap |= CanRead;
+        }
     }
 
     return cap;
