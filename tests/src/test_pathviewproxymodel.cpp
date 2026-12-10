@@ -264,9 +264,12 @@
 #include <gtest/gtest.h>
 
 #include <QAbstractListModel>
+#include <QCoreApplication>
+#include <QEvent>
 #include <QList>
 #include <QModelIndex>
 #include <QSignalSpy>
+#include <QTest>
 #include <QUrl>
 #include <QVariant>
 
@@ -308,6 +311,15 @@ PathViewProxyModel::IndexInfoPtr makeInfo(const QUrl &url, int index, int frameC
     info->frameCount = frameCount;
     info->frameIndex = frameIndex;
     return info;
+}
+
+// asyncUpdateLoadInfo 修复后使用队列连接 + QTimer::singleShot(0) 补触发，
+// 需要驱动一次事件循环并处理 deleteLater，才能到达回调 / 完成临时对象回收。
+void pumpInfoEvents()
+{
+    QCoreApplication::processEvents();
+    QTest::qWait(1);
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 }
 
 // data() 参数化用例：行 × 角色 → 期望 QVariant
@@ -1539,9 +1551,11 @@ TEST_F(PathViewProxyModelTest, SetCurrentSourceIndex_JumpInProgress_RefreshesSid
 
 // ─── asyncUpdateLoadInfo ───
 //
-// 手动触发链：asyncUpdateLoadInfo 内部 new ImageInfo(url, this) 后才 connect
-// statusChanged，构造期发射不会进入回调；测试通过 children() 拿到 delayInfo
-// 并 Q_EMIT statusChanged() 模拟异步加载状态翻转，驱动 lambda 各分支。
+// 修复后链路：asyncUpdateLoadInfo 先 new ImageInfo(this)、connect(statusChanged,
+// Qt::QueuedConnection) 再 setSource；若 setSource 同步就绪，还会 QTimer::singleShot(0)
+// 补触发一次，避免错过信号导致临时 ImageInfo 泄漏。
+// 测试通过 children() 拿到 delayInfo 后，用 Q_EMIT statusChanged() 模拟状态翻转，
+// 并 pumpInfoEvents() 驱动队列连接 / singleShot，最后可校验临时对象被回收。
 
 TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_NonZeroFrameIndex_SkipsAsyncLoad)
 {
@@ -1580,6 +1594,7 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_NullCurrentInfo_IgnoresUpdate
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: current 为空 → 记录警告并回收，不更新任何槽位
     EXPECT_EQ(spy.count(), 0);
@@ -1607,6 +1622,7 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_SourceEqualsCurrent_UpdatesFr
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: 仅更新当前帧总数并刷新两侧（2*radius 次广播），队列布局幂等
     EXPECT_EQ(spy.count(), 2 * kDefaultRadius);
@@ -1635,6 +1651,7 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_SourceBeforeCurrent_Refreshes
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: 仅回填前侧 radius 个槽位（2 次广播），数据内容幂等
     EXPECT_EQ(spy.count(), kDefaultRadius);
@@ -1663,6 +1680,7 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_SourceAfterCurrent_RefreshesN
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: 仅回填后侧 radius 个槽位（2 次广播）
     EXPECT_EQ(spy.count(), kDefaultRadius);
@@ -1692,6 +1710,7 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_NotReadyMultiImage_IgnoresUpd
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: else 分支仅回收 delayInfo，队列与信号均不变（强异常安全）
     EXPECT_EQ(spy.count(), 0);
@@ -1715,11 +1734,39 @@ TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_LoadingStatus_WaitsForTermina
     auto *delayInfo = qobject_cast<ImageInfo *>(obj->children().constFirst());
     ASSERT_NE(delayInfo, nullptr);
     Q_EMIT delayInfo->statusChanged();
+    pumpInfoEvents();
 
     // Assert: 早退不触碰队列（后续终态才会真正更新）
     EXPECT_EQ(spy.count(), 0);
     EXPECT_EQ(obj->currentIndex(), 0);
     EXPECT_EQ(obj->data(obj->index(0, 0), Types::ImageUrlRole).toUrl(), makeSourceUrls(5).at(2));
+}
+
+// 修复点回归：setSource 同步就绪（已缓存）时，由 singleShot(0) 补触发并回收临时 ImageInfo。
+// 旧实现 new ImageInfo(url, this) 后才 connect，会错过构造期信号，导致 delayInfo 永不删除。
+TEST_F(PathViewProxyModelTest, AsyncUpdateLoadInfo_ReadySynchronously_TriggersAndReleasesTempInfo)
+{
+    // Arrange: 当前源索引 2，就绪多帧图
+    resetWithFiveUrls();
+    stub.set_lamda(VADDR(ImageInfo, status), [](ImageInfo *self) {
+        Q_UNUSED(self)
+        return ImageInfo::Ready;
+    });
+    stub.set_lamda(VADDR(ImageInfo, type), [](ImageInfo *self) {
+        Q_UNUSED(self)
+        return Types::MultiImage;
+    });
+    QSignalSpy spy(obj, &QAbstractItemModel::dataChanged);
+    const int childrenBefore = obj->children().count();
+
+    // Act: 不主动发射 statusChanged，依赖同步就绪后的 singleShot(0) 补触发
+    obj->asyncUpdateLoadInfo(QUrl::fromLocalFile(QStringLiteral("ut-pathviewproxy-syncready.png")), 2, 0);
+    ASSERT_EQ(obj->children().count(), childrenBefore + 1);
+    pumpInfoEvents();
+
+    // Assert: 同步就绪也完成刷新（2*radius 次广播），且临时 ImageInfo 已被回收（不泄漏）
+    EXPECT_EQ(spy.count(), 2 * kDefaultRadius);
+    EXPECT_EQ(obj->children().count(), childrenBefore);
 }
 
 // ─── IndexInfo（嵌套结构体：拷贝构造 + 默认构造） ───

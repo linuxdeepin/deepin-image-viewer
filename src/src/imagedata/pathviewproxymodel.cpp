@@ -9,6 +9,9 @@
 
 #include <QDebug>
 #include <QLoggingCategory>
+#include <QTimer>
+
+#include <memory>
 
 Q_DECLARE_LOGGING_CATEGORY(logImageViewer)
 
@@ -591,15 +594,27 @@ void PathViewProxyModel::asyncUpdateLoadInfo(const QUrl &url, int sourceIndex, i
     if (0 == frameIndex) {
         qCDebug(logImageViewer) << "Starting async update for:" << url.toString()
                                 << "source index:" << sourceIndex;
-        ImageInfo *delayInfo = new ImageInfo(url, this);
-        connect(delayInfo, &ImageInfo::statusChanged, this, [this, delayInfo, sourceIndex]() {
-            qCDebug(logImageViewer) << "AsyncUpdateLoadInfo: ImageInfo status changed for:" << delayInfo->source().toString();
+        // 先建立 statusChanged 连接，再设置 source。
+        // 若数据已被缓存，ImageInfo 会在 setSource() 中同步进入 Ready/Error 并发出信号；
+        // 若像此前那样在构造（setSource）时才连接，会错过该信号，delayInfo 永远不会被
+        // deleteLater，造成按图片数量累积的对象泄漏。
+        // 这里使用队列连接（上下文为 delayInfo，对象销毁时自动丢弃未处理事件）并在
+        // 同步就绪时补一次检查，既避免重入模型刷新，也避免漏删。
+        ImageInfo *delayInfo = new ImageInfo(this);
+        auto handled = std::make_shared<bool>(false);
+        auto onStatusChanged = [this, delayInfo, sourceIndex, handled]() {
+            if (*handled) {
+                return;
+            }
             // Loading is a transient state; wait for a terminal state (Ready/Error).
             // Requires loadFinished() to cache data unconditionally so that
             // the subsequent Ready status change is guaranteed to fire.
             if (ImageInfo::Loading == delayInfo->status()) {
                 return;
             }
+            *handled = true;
+
+            qCDebug(logImageViewer) << "AsyncUpdateLoadInfo: ImageInfo status changed for:" << delayInfo->source().toString();
 
             // 仅更新加载成功的多页图数据，其它类型的数据无需关注，默认的 frameIndex 都是 0
             if (ImageInfo::Ready == delayInfo->status() && Types::MultiImage == delayInfo->type()) {
@@ -642,7 +657,14 @@ void PathViewProxyModel::asyncUpdateLoadInfo(const QUrl &url, int sourceIndex, i
 
             delayInfo->deleteLater();
             qCDebug(logImageViewer) << "delayInfo deleted.";
-        });
+        };
+        connect(delayInfo, &ImageInfo::statusChanged, delayInfo, onStatusChanged, Qt::QueuedConnection);
+        delayInfo->setSource(url);
+        // setSource 同步进入终态时，statusChanged 可能已在本调用栈内发出；用 singleShot
+        // 在事件循环中补触发一次（上下文为 delayInfo，销毁后自动取消）。
+        if (ImageInfo::Loading != delayInfo->status()) {
+            QTimer::singleShot(0, delayInfo, onStatusChanged);
+        }
     } else {
         qCDebug(logImageViewer) << "Async update skipped for frameIndex:" << frameIndex << ". Only frameIndex 0 is processed.";
     }
