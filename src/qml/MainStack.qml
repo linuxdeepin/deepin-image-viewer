@@ -176,6 +176,15 @@ Item {
             requestSourcePath(fileName);
         }
 
+        // 文件变更或移除时更新图片列表，无图片时返回初始界面
+        function onImageFileChanged(fileName) {
+            IV.GControl.removeImage("file://" + fileName);
+            if (0 === IV.GControl.imageCount) {
+                IV.FileControl.resetImageFiles();
+                switchOpenImage();
+            }
+        }
+
         target: IV.FileControl
     }
 
