@@ -1,3 +1,12 @@
+deepin-image-viewer (6.1.7) unstable; urgency=medium
+
+  * fix(viewer): reuse delegates to stop memory growth on switching
+  * test: add GTest reproducing bug 382853 (USB removal no return to initial)
+  * fix(qml): add missing Accessible.name for AT-SPI accessibility coverage
+  * test: add ut for EditCanvas size gating in deepin-image-viewer
+
+ -- Wang Yu <wangyu@uniontech.com>  Thu, 10 Dec 2026 17:01:29 +0800
+
 deepin-image-viewer (6.1.6) unstable; urgency=medium
 
   * docs(image-viewer): add Portuguese help manual
