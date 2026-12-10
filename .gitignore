@@ -52,3 +52,4 @@ linglong
 build
 # CI license check report
 reuse_lint_report.md
+.pms/
