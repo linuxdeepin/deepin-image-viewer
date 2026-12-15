@@ -5,7 +5,7 @@
     <name>HomePageWidget</name>
     <message>
         <source>Image file not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Bildfilen hittades inte</translation>
     </message>
     <message>
         <source>Open Image</source>
@@ -107,7 +107,7 @@
     </message>
     <message>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bildvisare är ett verktyg för att visa bilder med ett snyggt gränssnitt och smidig prestanda.</translation>
     </message>
 </context>
 </TS>

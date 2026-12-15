@@ -32,7 +32,7 @@
     </message>
     <message>
         <source>Extract text</source>
-        <translation type="unfinished"></translation>
+        <translation>텍스트 추출</translation>
     </message>
     <message>
         <source>Slide show</source>
