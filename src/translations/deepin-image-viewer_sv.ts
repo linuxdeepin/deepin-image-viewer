@@ -296,7 +296,7 @@
     <message>
         <location filename="../main.cpp" line="51"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisaren är ett verktyg för att visa bilder med ett modernt gränssnitt och god prestanda.</translation>
+        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
     </message>
 </context>
 <context>
@@ -497,7 +497,7 @@
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="189"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisaren är ett verktyg för att visa bilder med ett modernt gränssnitt och god prestanda.</translation>
+        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
     </message>
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="191"/>
