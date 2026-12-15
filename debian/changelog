@@ -1,3 +1,10 @@
+deepin-image-viewer (6.1.8) unstable; urgency=medium
+
+  * chore: Update version to 6.1.8
+  * fix: guard null device in xraw image plugin capabilities
+  * feat: add V27 DFM daemon compatibility
+
+ -- dengzhongyuan <dengzhongyuan@uniontech.com>  Tue, 15 Dec 2026 21:27:45 +0800
 deepin-image-viewer (6.1.7) unstable; urgency=medium
 
   * fix(viewer): reuse delegates to stop memory growth on switching
