@@ -57,7 +57,7 @@
 // 分支清单与用例映射（各方法段落来源：MCP get_code_snippet）
 //
 // 分支清单（来源：FileTrashHelper::FileTrashHelper 构造，filetrashhelper.cpp:53-71）
-// B1: DSysInfo::majorVersion() == "25" → 创建 V25 文管 daemon DBus 代理
+// B1: DSysInfo::majorVersion() 为 25 或 27 → 创建 V25 文管 daemon DBus 代理
 // B2: 否则 → 创建 V23 文管 daemon DBus 代理
 // → FileTrashHelper_DefaultParent_CreatesDeviceManagerInterface（B1/B2 任一）
 // → FileTrashHelper_MajorVersionSwitch_UsesDifferentDaemonService（B1 对比 B2）
@@ -280,7 +280,7 @@ TEST_F(FileTrashHelperTest, FileTrashHelper_DefaultParent_CreatesDeviceManagerIn
 
 TEST_F(FileTrashHelperTest, FileTrashHelper_MajorVersionSwitch_UsesDifferentDaemonService)
 {
-    // Arrange: 桩住 DSysInfo::majorVersion 固定为 25 版
+    // Arrange: 分别桩住 DSysInfo::majorVersion 为 25、27、23
     stub.set_lamda(&Dtk::Core::DSysInfo::majorVersion, []() -> QString {
         return QStringLiteral("25");
     });
@@ -290,14 +290,21 @@ TEST_F(FileTrashHelperTest, FileTrashHelper_MajorVersionSwitch_UsesDifferentDaem
     const QString serviceV25 = helperV25.m_dfmDeviceManager.data()->service();
     stub.clear();
     stub.set_lamda(&Dtk::Core::DSysInfo::majorVersion, []() -> QString {
+        return QStringLiteral("27");
+    });
+    FileTrashHelper helperV27;
+    const QString serviceV27 = helperV27.m_dfmDeviceManager.data()->service();
+    stub.clear();
+    stub.set_lamda(&Dtk::Core::DSysInfo::majorVersion, []() -> QString {
         return QStringLiteral("23");
     });
     FileTrashHelper helperV23;
     const QString serviceV23 = helperV23.m_dfmDeviceManager.data()->service();
 
     // Assert
-    EXPECT_FALSE(serviceV25.isEmpty());   // branch B1: majorVersion=="25" → V25 daemon service
-    EXPECT_NE(serviceV25, serviceV23);    // branch B2: 非 25 → V23 daemon service（两分支服务不同）
+    EXPECT_FALSE(serviceV25.isEmpty());   // branch B1: majorVersion 为 25/27 → V25 daemon service
+    EXPECT_EQ(serviceV25, serviceV27);    // V27 复用 V25 daemon service
+    EXPECT_NE(serviceV25, serviceV23);    // branch B2: 非 25/27 → V23 daemon service
 }
 
 // ── FileTrashHelper::fileCanTrash ─────────────────────────────────
