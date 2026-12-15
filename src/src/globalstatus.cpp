@@ -171,6 +171,28 @@ void GlobalStatus::setViewFlicking(bool value)
     }
 }
 
+/**
+   @return 返回鼠标是否在滑动视图中按下
+ */
+bool GlobalStatus::mousePressed() const
+{
+    qCDebug(logImageViewer) << "GlobalStatus::mousePressed() called, returning: " << storemousePressed;
+    return storemousePressed;
+}
+
+/**
+   @brief 设置当前鼠标是否在滑动视图中按下
+ */
+void GlobalStatus::setMousePressed(bool value)
+{
+    qCDebug(logImageViewer) << "GlobalStatus::setMousePressed() called with value: " << value;
+    if (value != storemousePressed) {
+        storemousePressed = value;
+        Q_EMIT mousePressedChanged();
+        qCDebug(logImageViewer) << "mousePressed changed to: " << storemousePressed << ", emitting mousePressedChanged.";
+    }
+}
+
 bool GlobalStatus::editMode() const
 {
     return storeEditMode;

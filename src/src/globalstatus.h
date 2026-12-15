@@ -65,6 +65,12 @@ public:
     void setViewFlicking(bool value);
     Q_SIGNAL void viewFlickingChanged();
 
+    // 鼠标是否在滑动视图中按下 (用于禁用窗口拖拽)
+    Q_PROPERTY(bool mousePressed READ mousePressed WRITE setMousePressed NOTIFY mousePressedChanged)
+    bool mousePressed() const;
+    void setMousePressed(bool value);
+    Q_SIGNAL void mousePressedChanged();
+
     // 当前是否处于图片编辑模式
     Q_PROPERTY(bool editMode READ editMode WRITE setEditMode NOTIFY editModeChanged)
     bool editMode() const;
@@ -129,6 +135,7 @@ private:
     bool storeshowImageInfo = false;
     bool storeviewInteractive = true;
     bool storeviewFlicking = false;
+    bool storemousePressed = false;
     bool storeEditMode = false;
     bool storeEditModified = false;
     bool storeanimationBlock = false;
