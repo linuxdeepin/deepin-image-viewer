@@ -491,11 +491,13 @@ Item {
 
             // 特殊场景处理，到达边界后循环显示图片
             if (0 === curIndex && previousIndex === lastIndex) {
-                IV.GControl.nextImage();
+                if (IV.GControl.hasNextImage())
+                    IV.GControl.nextImage();
                 return;
             }
             if (curIndex === lastIndex && 0 === previousIndex) {
-                IV.GControl.previousImage();
+                if (IV.GControl.hasPreviousImage())
+                    IV.GControl.previousImage();
                 return;
             }
 
@@ -512,6 +514,10 @@ Item {
         onMovementStarted: {
             IV.GStatus.viewFlicking = true;
             previousOffset = offset;
+        }
+        TapHandler {
+            acceptedButtons: Qt.LeftButton
+            onPressedChanged: IV.GStatus.mousePressed = pressed
         }
 
         Connections {

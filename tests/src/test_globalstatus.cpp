@@ -10,6 +10,8 @@
 // | animationBlock | low | - | 1 | 1 |
 // | animationDefaultDuration | low | - | 1 | 1 |
 // | delayInit | low | - | 1 | 1 |
+// | mousePressed | low | - | 1 | 1 |
+// | setMousePressed | low | - | 1 | 1 |
 // | editMode | low | - | 1 | 1 |
 // | editModified | low | - | 1 | 1 |
 // | enableNavigation | mid | in_degree:3 | 2 | 2 |
@@ -47,12 +49,12 @@
 // ─── actual 均不低于 min；setStackPage/setThumbnailVaildWidth 的 actual 计 TEST_P 实例化数 ───
 //
 // 最小清单完成情况（test-code-gen §最小清单）：
-// 1. 每个公开方法 ≥ 1 用例: [x]（40/40 方法：构造/析构/12 常量 getter/13 状态 getter/13 状态 setter）
+// 1. 每个公开方法 ≥ 1 用例: [x]（42/42 方法：构造/析构/12 常量 getter/14 状态 getter/14 状态 setter）
 // 2. 每个输入维度按等价类划分 ≥ 1 用例/类: [x]（bool 两值全测；int 宽度 0/360/-1/INT_MAX；
 //    StackPage 三枚举值全测 + 默认值）
 // 3. 每个等价类的边界值显式覆盖: [x]（thumbnailVaildWidth: 0=默认值、-1 负值、INT_MAX 极值；
 //    stackPage: OpenImagePage=默认 0 号页边界；bool: 默认真/默认假两组初值都覆盖）
-// 4. 同质 ≥ 3 组用 TEST_P: [x]（11 个 bool 状态属性同构 setter → SetBoolStateProperty ×11；
+// 4. 同质 ≥ 3 组用 TEST_P: [x]（12 个 bool 状态属性同构 setter → SetBoolStateProperty ×12；
 //    宽度 4 组边界值 → SetThumbnailVaildWidth ×4；3 个页面 → SetStackPage ×3）
 // 5. 分支清单 → 用例映射已列出: [x]（见下方 setter 同构分支清单段落；getter/常量/构造/析构均为
 //    straight-line 无分支方法，真实分支数 0，§4.1 允许省略）
@@ -82,7 +84,7 @@
 
 namespace {
 
-// 11 个 bool 状态属性的同构描述（来源：globalstatus.h 成员默认值）
+// 12 个 bool 状态属性的同构描述（来源：globalstatus.h 成员默认值）
 // setter 逻辑完全同构：if (value != store*) { store* = value; emit *Changed(); }
 //
 // ⚠️ 参数结构只携带枚举 id + 默认值，不携带成员指针：曾将 PMF 存入 gtest 堆上
@@ -102,6 +104,7 @@ enum class BoolPropId {
     AnimationBlock,
     FullScreenAnimating,
     DelayInit,
+    MousePressed,
 };
 
 struct BoolPropertyCase {
@@ -124,6 +127,7 @@ std::vector<BoolPropertyCase> boolPropertyCases()
         { "animationBlock",      BoolPropId::AnimationBlock,      false },
         { "fullScreenAnimating", BoolPropId::FullScreenAnimating, false },
         { "delayInit",           BoolPropId::DelayInit,           true },
+        { "mousePressed",        BoolPropId::MousePressed,        false },
     };
 }
 
@@ -142,6 +146,7 @@ void setBoolState(GlobalStatus *o, BoolPropId id, bool value)
     case BoolPropId::AnimationBlock:      o->setAnimationBlock(value);      break;
     case BoolPropId::FullScreenAnimating: o->setFullScreenAnimating(value); break;
     case BoolPropId::DelayInit:           o->setDelayInit(value);           break;
+    case BoolPropId::MousePressed:        o->setMousePressed(value);        break;
     }
 }
 
@@ -159,6 +164,7 @@ bool boolState(const GlobalStatus *o, BoolPropId id)
     case BoolPropId::AnimationBlock:      return o->animationBlock();
     case BoolPropId::FullScreenAnimating: return o->fullScreenAnimating();
     case BoolPropId::DelayInit:           return o->delayInit();
+    case BoolPropId::MousePressed:        return o->mousePressed();
     }
     ADD_FAILURE() << "unreachable bool property id";
     return false;
@@ -190,6 +196,8 @@ std::unique_ptr<QSignalSpy> makeBoolSpy(GlobalStatus *o, BoolPropId id)
         return std::make_unique<QSignalSpy>(o, &GlobalStatus::fullScreenAnimatingChanged);
     case BoolPropId::DelayInit:
         return std::make_unique<QSignalSpy>(o, &GlobalStatus::delayInitChanged);
+    case BoolPropId::MousePressed:
+        return std::make_unique<QSignalSpy>(o, &GlobalStatus::mousePressedChanged);
     }
     ADD_FAILURE() << "unreachable bool property id";
     return nullptr;
@@ -203,7 +211,7 @@ std::unique_ptr<QSignalSpy> makeBoolSpy(GlobalStatus *o, BoolPropId id)
 //           setShowRightMenu / setShowImageInfo / setViewInteractive /
 //           setViewFlicking / setEditMode / setEditModified /
 //           setAnimationBlock / setFullScreenAnimating / setDelayInit /
-//           setThumbnailVaildWidth / setStackPage，13 个状态 setter 同构，各 1 个 if）
+//           setThumbnailVaildWidth / setStackPage，14 个状态 setter 同构，各 1 个 if）
 // B1: value != store*（值变化）→ 更新成员并 Q_EMIT *Changed()
 // B2: value == store*（同值）→ 不更新成员、不发信号
 // 用例映射：
@@ -218,9 +226,10 @@ std::unique_ptr<QSignalSpy> makeBoolSpy(GlobalStatus *o, BoolPropId id)
 // - SetAnimationBlock_ChangeSameAndRevert_EmitsSignalOnlyOnChange → B1+B2
 // - SetFullScreenAnimating_ChangeSameAndRevert_EmitsSignalOnlyOnChange → B1+B2
 // - SetDelayInit_ChangeSameAndRevert_EmitsSignalOnlyOnChange → B1+B2
+// - SetMousePressed_ChangeSameAndRevert_EmitsSignalOnlyOnChange → B1+B2
 // - SetThumbnailVaildWidth_BoundaryValues_EmitsOnlyOnChange（TEST_P ×4）→ B1+B2
 // - SetStackPage_PageTransitions_EmitsOnlyOnChange（TEST_P ×3）→ B1+B2
-// - SetBoolStateProperty_ToggleCycle_EmitsSignalOnlyOnChange（TEST_P ×11，上述
+// - SetBoolStateProperty_ToggleCycle_EmitsSignalOnlyOnChange（TEST_P ×12，上述
 //   11 个 bool setter 的同构回归）→ B1+B2
 //
 // 其余方法（构造/析构/12 常量 getter/13 状态 getter）方法体无 if/switch/loop/throw/
@@ -234,7 +243,7 @@ std::unique_ptr<QSignalSpy> makeBoolSpy(GlobalStatus *o, BoolPropId id)
 //   showFullScreen=false enableNavigation=true showRightMenu=false
 //   showImageInfo=false viewInteractive=true viewFlicking=false editMode=false
 //   editModified=false animationBlock=false fullScreenAnimating=false
-//   thumbnailVaildWidth=0 stackPage=OpenImagePage delayInit=true
+//   thumbnailVaildWidth=0 stackPage=OpenImagePage delayInit=true mousePressed=false
 // ═══════════════════════════════════════════════════════════════════════
 
 class GlobalStatusTest : public ::testing::Test {
@@ -945,7 +954,27 @@ TEST_F(GlobalStatusTest, SetDelayInit_ChangeSameAndRevert_EmitsSignalOnlyOnChang
     EXPECT_EQ(afterRevert, true);
 }
 
-// ── 同构参数化回归（bool 属性 ×11 / 宽度边界 ×4 / 页面 ×3）──
+TEST_F(GlobalStatusTest, SetMousePressed_ChangeSameAndRevert_EmitsSignalOnlyOnChange)
+{
+    // Arrange（默认 false）
+    QSignalSpy spy(obj, &GlobalStatus::mousePressedChanged);
+
+    // Act：true（B1 变更）→ true（B2 同值）→ false（B1 复位）
+    obj->setMousePressed(true);
+    const bool afterChange = obj->mousePressed();
+    obj->setMousePressed(true);
+    const int signalsAfterSameValue = spy.count();
+    obj->setMousePressed(false);
+    const bool afterRevert = obj->mousePressed();
+
+    // Assert：两次变更各发一次信号，同值不发；getter 跟随最终值
+    EXPECT_EQ(signalsAfterSameValue, 1);
+    EXPECT_EQ(spy.count(), 2);
+    EXPECT_EQ(afterChange, true);
+    EXPECT_EQ(afterRevert, false);
+}
+
+// ── 同构参数化回归（bool 属性 ×12 / 宽度边界 ×4 / 页面 ×3）──
 
 TEST_P(GlobalStatusBoolPropTest, SetBoolStateProperty_ToggleCycle_EmitsSignalOnlyOnChange)
 {
