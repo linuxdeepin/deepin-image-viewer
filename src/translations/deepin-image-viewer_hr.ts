@@ -5,98 +5,98 @@
     <name>HomePageWidget</name>
     <message>
         <source>Image file not found</source>
-        <translation type="unfinished">Slikovna datoteka nije nađena</translation>
+        <translation>Datoteka slike nije pronađena</translation>
     </message>
     <message>
         <source>Open Image</source>
-        <translation type="unfinished">Otvori sliku</translation>
+        <translation>Otvori sliku</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Fullscreen</source>
-        <translation type="unfinished">Cijeli zaslon</translation>
+        <translation>Cijeli zaslon</translation>
     </message>
     <message>
         <source>Exit fullscreen</source>
-        <translation type="unfinished">Napusti cijeli zaslon</translation>
+        <translation>Izađi iz cijelog zaslona</translation>
     </message>
     <message>
         <source>Extract text</source>
-        <translation type="unfinished"></translation>
+        <translation>Izvuci tekst</translation>
     </message>
     <message>
         <source>Slide show</source>
-        <translation type="unfinished">Klizni prikaz</translation>
+        <translation>Slajd prezentacija</translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished">Preimenuj</translation>
+        <translation>Preimenuj</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Kopiraj</translation>
+        <translation>Kopiraj</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Izbriši</translation>
+        <translation>Izbriši</translation>
     </message>
     <message>
         <source>Rotate clockwise</source>
-        <translation type="unfinished">Zaokreni u smjeru kazaljke na satu</translation>
+        <translation>Rotiraj u smjeru kazaljke na satu</translation>
     </message>
     <message>
         <source>Rotate counterclockwise</source>
-        <translation type="unfinished">Zaokreni u smjeru obrnutom od kazaljke na satu</translation>
+        <translation>Rotiraj suprotno od smjera kazaljke na satu</translation>
     </message>
     <message>
         <source>Set as wallpaper</source>
-        <translation type="unfinished">Postavi kao tapetu</translation>
+        <translation>Postavi kao pozadinu</translation>
     </message>
     <message>
         <source>Display in file manager</source>
-        <translation type="unfinished">Prikaži u upravitelju datotekama</translation>
+        <translation>Prikaži u upravitelju datoteka</translation>
     </message>
     <message>
         <source>Image info</source>
-        <translation type="unfinished">Informacije slike</translation>
+        <translation>Informacije o slici</translation>
     </message>
     <message>
         <source>Previous</source>
-        <translation type="unfinished">Prethodno</translation>
+        <translation>Prethodno</translation>
     </message>
     <message>
         <source>Next</source>
-        <translation type="unfinished">Slijedeće</translation>
+        <translation>Sljedeće</translation>
     </message>
     <message>
         <source>Zoom in</source>
-        <translation type="unfinished"></translation>
+        <translation>Povećaj</translation>
     </message>
     <message>
         <source>Zoom out</source>
-        <translation type="unfinished"></translation>
+        <translation>Smanji</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished">Otvori</translation>
+        <translation>Otvori</translation>
     </message>
     <message>
         <source>Image Viewing</source>
-        <translation type="unfinished">Pregledavanje slika</translation>
+        <translation>Pregledavanje slika</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished">Pomoć</translation>
+        <translation>Pomoć</translation>
     </message>
     <message>
         <source>Display shortcuts</source>
-        <translation type="unfinished">Prikaži prečace</translation>
+        <translation>Prikaži prečace</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished">Postavke</translation>
+        <translation>Postavke</translation>
     </message>
 </context>
 <context>
@@ -107,7 +107,7 @@
     </message>
     <message>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation type="unfinished"></translation>
+        <translation>Preglednik slika je alat za pregledavanje slika modernog sučelja i glatkih performansi.</translation>
     </message>
 </context>
 </TS>
