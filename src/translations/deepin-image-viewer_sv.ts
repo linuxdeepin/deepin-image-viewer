@@ -9,7 +9,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="785"/>
         <source>Exit fullscreen</source>
-        <translation>Avsluta helskärmsläge</translation>
+        <translation>Lämna helskärmsläget</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="789"/>
@@ -424,7 +424,7 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="38"/>
         <source>Exit fullscreen</source>
-        <translation>Avsluta helskärmsläge</translation>
+        <translation>Lämna helskärmsläget</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="57"/>
