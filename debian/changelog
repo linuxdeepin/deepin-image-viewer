@@ -1,3 +1,9 @@
+deepin-image-viewer (6.1.9) unstable; urgency=medium
+
+  * fix(svg): render SVG via DTK DSvgRenderer to fix light-dark support
+
+ -- Wang Yu <wangyu@uniontech.com>  Wed, 16 Dec 2026 14:28:43 +0800
+
 deepin-image-viewer (6.1.8) unstable; urgency=medium
 
   * chore: Update version to 6.1.8
