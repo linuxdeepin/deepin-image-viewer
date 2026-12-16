@@ -39,12 +39,13 @@ bool ImageEditController::canEdit(const QUrl &source) const
         return false;
     if (!QFileInfo(path).isFile())
         return false;
-    QImageReader reader(path);
-    if (reader.imageCount() > 1)
-        return false;
     static const QStringList formats { "bmp", "jpg", "jpeg", "png", "pgm",
                                        "ppm", "xpm", "ico", "icns" };
-    return formats.contains(QFileInfo(path).suffix().toLower());
+    if (!formats.contains(QFileInfo(path).suffix().toLower()))
+        return false;
+
+    QImageReader reader(path);
+    return reader.imageCount() <= 1;
 }
 
 bool ImageEditController::active() const

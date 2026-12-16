@@ -20,6 +20,7 @@ find_package(Qt${QT_VERSION_MAJOR} CONFIG REQUIRED COMPONENTS
 find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS
     Widget
     Declarative
+    Gui
 )
 
 # OCR
@@ -159,6 +160,7 @@ target_link_libraries(${BIN_NAME} PRIVATE
     # 移除
     Dtk${DTK_VERSION_MAJOR}::Widget
     Dtk${DTK_VERSION_MAJOR}::Declarative
+    Dtk${DTK_VERSION_MAJOR}::Gui
     GL
     pthread
     ${InferenceEngine_LIBRARIES}

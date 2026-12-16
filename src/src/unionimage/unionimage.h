@@ -54,6 +54,21 @@ UNIONIMAGESHARED_EXPORT QString unionImageVersion();
 UNIONIMAGESHARED_EXPORT const QStringList unionImageSupportFormat();
 UNIONIMAGESHARED_EXPORT const QStringList supportStaticFormat();
 
+/**
+ * @brief 使用 DTK/librsvg 渲染 SVG，绕过 Qt imageformats 中同格式插件的自动选择。
+ * @param path SVG 文件路径
+ * @param res 渲染结果
+ * @param errorMsg 失败原因
+ * @param requestedSize 可选目标尺寸；保持 SVG 原始宽高比
+ * @param maxDimension 输出图像单边最大尺寸
+ * @param sourceSize 可选 SVG 原始尺寸输出
+ */
+UNIONIMAGESHARED_EXPORT bool loadSvgImageFromFile(const QString &path, QImage &res,
+                                                 QString &errorMsg,
+                                                 const QSize &requestedSize = QSize(),
+                                                 int maxDimension = 4096,
+                                                 QSize *sourceSize = nullptr);
+
 
 UNIONIMAGESHARED_EXPORT bool isDynamicFormat();
 /**

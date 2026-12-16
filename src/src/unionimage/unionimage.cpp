@@ -19,7 +19,7 @@
 #include <QImageReader>
 #include <QMimeDatabase>
 #include <QMimeType>
-#include <QtSvg/QSvgRenderer>
+#include <DSvgRenderer>
 #include <QDir>
 #include <QDebug>
 #include <QLoggingCategory>
@@ -129,6 +129,48 @@ static QImage convertToSRgbColorSpace(const QImage &image)
 const QString DATETIME_FORMAT_NORMAL = "yyyy.MM.dd";
 
 namespace LibUnionImage_NameSpace {
+
+bool loadSvgImageFromFile(const QString &path, QImage &res, QString &errorMsg,
+                          const QSize &requestedSize, int maxDimension, QSize *sourceSize)
+{
+    res = QImage();
+    if (sourceSize)
+        *sourceSize = QSize();
+
+    Dtk::Gui::DSvgRenderer renderer(path);
+    if (!renderer.isValid()) {
+        res = QImage();
+        errorMsg = QStringLiteral("DTK SVG renderer could not load: ") + path;
+        return false;
+    }
+
+    QSize originalSize = renderer.defaultSize();
+    if (!originalSize.isValid() || originalSize.isEmpty())
+        originalSize = renderer.viewBoxF().size().toSize();
+    if (!originalSize.isValid() || originalSize.isEmpty()) {
+        res = QImage();
+        errorMsg = QStringLiteral("SVG has no valid intrinsic size: ") + path;
+        return false;
+    }
+
+    if (sourceSize)
+        *sourceSize = originalSize;
+
+    QSize renderSize = originalSize;
+    if (requestedSize.isValid() && !requestedSize.isEmpty())
+        renderSize.scale(requestedSize, Qt::KeepAspectRatio);
+    if (maxDimension > 0 && (renderSize.width() > maxDimension || renderSize.height() > maxDimension))
+        renderSize.scale(maxDimension, maxDimension, Qt::KeepAspectRatio);
+
+    res = renderer.toImage(renderSize);
+    if (res.isNull()) {
+        errorMsg = QStringLiteral("DTK SVG renderer returned an empty image: ") + path;
+        return false;
+    }
+
+    errorMsg.clear();
+    return true;
+}
 
 class UnionImage_Private
 {
@@ -451,6 +493,11 @@ UNIONIMAGESHARED_EXPORT bool loadStaticImageFromFile(const QString &path, QImage
     QByteArray temp_path;
     temp_path.append(path.toUtf8());
     QString file_suffix_lower = file_suffix_upper.toLower();
+
+    // SVG must use the same DTK/librsvg implementation as the dedicated Qt image plugin.
+    // Do not let QImageReader choose libqsvg.so when both SVG plugins are installed.
+    if (file_suffix_upper == QStringLiteral("SVG"))
+        return loadSvgImageFromFile(path, res, errorMsg, QSize(), maxDimension);
 
     if (union_image_private.m_qtSupported.contains(file_suffix_upper) || union_image_private.m_qtSupported.contains(file_mimeType)) {
         qCDebug(logImageViewer) << "File format or MIME type is supported by Qt.";
@@ -945,13 +992,17 @@ imageViewerSpace::ImageType getImageType(const QString &imagepath)
         QString path1 = mt.name();
         QString path2 = mt1.name();
 
+        if (strType == "svg") {
+            Dtk::Gui::DSvgRenderer renderer(imagepath);
+            if (renderer.isValid()) {
+                qCDebug(logImageViewer) << "Detected SVG image type with DTK renderer";
+                return imageViewerSpace::ImageTypeSvg;
+            }
+        }
+
         QImageReader imgreader(imagepath);
         int nSize = imgreader.imageCount();
-        //
-        if (strType == "svg" && QSvgRenderer().load(imagepath)) {
-            qCDebug(logImageViewer) << "Detected SVG image type";
-            type = imageViewerSpace::ImageTypeSvg;
-        } else if ((strType == "mng")
+        if ((strType == "mng")
                    || ((strType == "gif") && nSize > 1)
                    || (strType == "webp" && nSize > 1)
                    || ((mt.name().startsWith("image/gif")) && nSize > 1)

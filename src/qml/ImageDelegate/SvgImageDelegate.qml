@@ -28,7 +28,9 @@ BaseImageDelegate {
         mipmap: true
         smooth: true
         scale: 1.0
-        source: delegate.source
+        // Route through the application's ImageProvider, which renders SVG with
+        // DTK's DSvgRenderer instead of relying on Qt's ambiguous svg plugin key.
+        source: "image://ImageLoad/" + delegate.source
         sourceSize: sourceSizeOptimizer.optimizedSourceSize
 
         onScaleChanged: {

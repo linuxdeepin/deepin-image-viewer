@@ -18,6 +18,7 @@
 #include <QFontMetrics>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QMimeData>
 #include <QProcess>
 #include <QUrl>
@@ -25,7 +26,6 @@
 #include <QDebug>
 #include <QTextStream>
 #include <QtMath>
-#include <QImageReader>
 #include <QStandardPaths>
 #include <QDesktopServices>
 #include <QLoggingCategory>
@@ -43,22 +43,30 @@ const QString DATETIME_FORMAT_EXIF = "yyyy:MM:dd HH:mm:ss";
 
 QPixmap renderSVG(const QString &filePath, const QSize &size)
 {
-    QImageReader reader;
     QPixmap pixmap;
-
-    reader.setFileName(filePath);
-
-    if (reader.canRead()) {
-        const qreal ratio = qApp->devicePixelRatio();
-        reader.setScaledSize(size * ratio);
-        pixmap = QPixmap::fromImage(reader.read());
-        pixmap.setDevicePixelRatio(ratio);
-        qCDebug(logImageViewer) << "Rendered SVG:" << filePath << "size:" << size << "ratio:" << ratio;
-    } else {
-        qCWarning(logImageViewer) << "Failed to read SVG file:" << filePath;
-        pixmap.load(filePath);
+    const qreal ratio = qApp->devicePixelRatio();
+    const QSize pixelSize = size * ratio;
+    if (QFileInfo(filePath).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0) {
+        QImage image;
+        QString error;
+        if (LibUnionImage_NameSpace::loadSvgImageFromFile(filePath, image, error, pixelSize,
+                                                           qMax(pixelSize.width(), pixelSize.height()))) {
+            pixmap = QPixmap::fromImage(image);
+            pixmap.setDevicePixelRatio(ratio);
+            qCDebug(logImageViewer) << "Rendered SVG with DTK:" << filePath << "size:" << size << "ratio:" << ratio;
+        } else {
+            qCWarning(logImageViewer) << "Failed to render SVG file with DTK:" << filePath << error;
+        }
+        return pixmap;
     }
 
+    // Preserve the utility's existing behavior for callers that pass raster images.
+    QImageReader reader(filePath);
+    if (reader.canRead()) {
+        reader.setScaledSize(pixelSize);
+        pixmap = QPixmap::fromImage(reader.read());
+        pixmap.setDevicePixelRatio(ratio);
+    }
     return pixmap;
 }
 

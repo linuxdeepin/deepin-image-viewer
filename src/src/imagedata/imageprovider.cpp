@@ -71,6 +71,17 @@ static QImage readNormalImage(const QString &imagePath, int maxDimension = s_def
  */
 static QImage readNormalImageScaled(const QString &imagePath, const QSize &targetSize)
 {
+    if (QFileInfo(imagePath).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0) {
+        QImage image;
+        QString error;
+        const int maxDimension = targetSize.isValid()
+                ? qBound(s_defaultMaxDimension, qMax(targetSize.width(), targetSize.height()), s_maxUpgradeDimension)
+                : s_defaultMaxDimension;
+        if (!LibUnionImage_NameSpace::loadSvgImageFromFile(imagePath, image, error, targetSize, maxDimension))
+            qCWarning(logImageViewer) << "Failed to render SVG:" << imagePath << "Error:" << error;
+        return image;
+    }
+
     if (!targetSize.isValid()) {
         return readNormalImage(imagePath);
     }
@@ -440,7 +451,10 @@ QImage ImageProvider::requestImage(const QString &id, QSize *size, const QSize &
             int maxDim = qBound(s_defaultMaxDimension,
                                 qMax(requestedSize.width(), requestedSize.height()),
                                 s_maxUpgradeDimension);
-            image = readNormalImage(tempPath, maxDim);
+            if (QFileInfo(tempPath).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0)
+                image = readNormalImageScaled(tempPath, requestedSize);
+            else
+                image = readNormalImage(tempPath, maxDim);
             qCDebug(logImageViewer) << "Read normal image for:" << tempPath;
         }
 
@@ -521,17 +535,28 @@ QImage ThumbnailProvider::requestImage(const QString &id, QSize *size, const QSi
     } else {
         // 使用 setScaledSize() 让解码器直接输出接近缩略图的尺寸，
         // 避免将全尺寸大图（可能数十 MB）加载进内存后再缩放
-        QImageReader thumbReader(tempPath);
-        thumbReader.setAutoTransform(true);
-        const QSize orig = thumbReader.size();
-        if (orig.isValid()) {
-            if (size) {
-                *size = orig;
+        if (QFileInfo(tempPath).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0) {
+            QString error;
+            QSize sourceSize;
+            if (!LibUnionImage_NameSpace::loadSvgImageFromFile(tempPath, image, error,
+                                                                QSize(100, 100), 4096, &sourceSize)) {
+                qCWarning(logImageViewer) << "Failed to render SVG thumbnail:" << tempPath << error;
             }
-            QSize thumbSize = orig;
-            thumbSize.scale(100, 100, Qt::KeepAspectRatioByExpanding);
-            thumbReader.setScaledSize(thumbSize);
-            image = thumbReader.read();
+            if (size)
+                *size = sourceSize;
+        } else {
+            QImageReader thumbReader(tempPath);
+            thumbReader.setAutoTransform(true);
+            const QSize orig = thumbReader.size();
+            if (orig.isValid()) {
+                if (size) {
+                    *size = orig;
+                }
+                QSize thumbSize = orig;
+                thumbSize.scale(100, 100, Qt::KeepAspectRatioByExpanding);
+                thumbReader.setScaledSize(thumbSize);
+                image = thumbReader.read();
+            }
         }
         if (image.isNull()) {
             // 部分格式 QImageReader 不支持，回退全图加载
