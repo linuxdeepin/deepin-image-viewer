@@ -1290,6 +1290,23 @@ TEST_F(FreeUnionImageTest, GetImageType_SvgFile_ReturnsSvgType)
     EXPECT_EQ(QFileInfo(path).suffix().toLower(), QString("svg"));
 }
 
+TEST_F(FreeUnionImageTest, LoadStaticImageFromFile_SvgWithLightDarkFallback_UsesDtkRenderer)
+{
+    const QByteArray svg = QByteArrayLiteral(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'>"
+        "<rect width='20' height='10' fill='#fff2cc' "
+        "style='fill: light-dark(rgb(255, 242, 204), rgb(40, 29, 0));'/></svg>");
+    const QString path = writeRawFile(tmpDir, QStringLiteral("light-dark.svg"), svg);
+
+    QImage image;
+    QString error;
+    ASSERT_TRUE(loadStaticImageFromFile(path, image, error));
+
+    EXPECT_EQ(image.size(), QSize(20, 10));
+    EXPECT_EQ(image.pixelColor(10, 5), QColor(QStringLiteral("#fff2cc")));
+    EXPECT_TRUE(error.isEmpty());
+}
+
 TEST_F(FreeUnionImageTest, GetImageType_AnimatedGifMultiFrame_ReturnsDynamicType)
 {
     // Arrange

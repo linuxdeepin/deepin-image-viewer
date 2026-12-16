@@ -115,7 +115,8 @@ void PrintHelper::showPrintDialog(const QStringList &paths, QWidget *parent)
     for (const QString &path : paths) {
         QString errMsg;
         QImageReader imgReadreder(path);
-        if (imgReadreder.imageCount() > 1) {
+        const bool isSvg = QFileInfo(path).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0;
+        if (!isSvg && imgReadreder.imageCount() > 1) {
             qCDebug(logImageViewer) << "Loading multi-page image:" << path << "with" << imgReadreder.imageCount() << "pages";
             for (int imgindex = 0; imgindex < imgReadreder.imageCount(); imgindex++) {
                 imgReadreder.jumpToImage(imgindex);

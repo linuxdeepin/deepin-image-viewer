@@ -49,6 +49,12 @@ BaseImageDelegate {
         source: delegate.imageInfoReady ? delegate.source : ""
         // 限制每帧解码分辨率，同时保持原图比例且不在解码阶段放大。
         sourceSize: delegate.imageInfoReady ? delegate.scaledSourceSize() : Qt.size(0, 0)
+        // source starts empty while ImageInfo loads; explicitly resume playback
+        // when the animated source reaches Ready.
+        onStatusChanged: {
+            if (status === Image.Ready)
+                playing = true
+        }
         width: delegate.width
 
         onScaleChanged: {

@@ -227,6 +227,17 @@ bool LoadImageInfoRunnable::loadImage(QImage &image, QSize &sourceSize) const
 {
     qCDebug(logImageViewer) << "LoadImageInfoRunnable::loadImage() entered for path:" << loadPath;
 
+    if (QFileInfo(loadPath).suffix().compare(QStringLiteral("svg"), Qt::CaseInsensitive) == 0) {
+        QString error;
+        const bool loaded = LibUnionImage_NameSpace::loadSvgImageFromFile(
+                loadPath, image, error, QSize(100, 100), 4096, &sourceSize);
+        if (loaded)
+            image = image.scaled(100, 100, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        else
+            qCWarning(logImageViewer) << "Failed to load SVG thumbnail:" << loadPath << "Error:" << error;
+        return loaded;
+    }
+
     // 优先通过 QImageReader::setScaledSize() 让解码器直接输出缩略图尺寸，
     // 避免先将完整大图（可能 30~67 MB）解码到内存再缩放，大幅降低并发加载时的内存峰值。
     QImageReader reader(loadPath);

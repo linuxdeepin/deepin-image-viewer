@@ -44,6 +44,7 @@ buildext:
     build_depends:
       - cmake
       - libdeepin-ocr-plugin-manager-dev
+      - libdtk6gui-dev
       - libexif-dev
       - libheif-dev
       - libncnn-dev
