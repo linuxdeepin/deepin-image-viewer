@@ -6,6 +6,7 @@
 #include "types.h"
 #include "imagedata/imagesourcemodel.h"
 #include "utils/rotateimagehelper.h"
+#include "imagedata/thumbnailcache.h"
 
 #include <QEvent>
 #include <QThread>
@@ -40,6 +41,23 @@ GlobalControl::GlobalControl(QObject *parent)
     // 只在该图片的旋转队列排空后处理最终结果，避免旧任务回调干扰新目标。
     connect(RotateImageHelper::instance(), &RotateImageHelper::rotationQueueFinished, this, [this](const QString &path, bool ret) {
         qCDebug(logImageViewer) << "Rotation queue finished for" << path << "success:" << ret;
+        if (ret) {
+            // 旋转写回会重写像素并丢弃 EXIF(见 rotateImageFile 注释), 缩略图
+            // 缓存必须失效, 否则底部缩略图仍是旧方向(与主图一横一竖)。
+            // 清缓存后请求 QML 重载缩略图, 使其与主图方向一致。
+            const QList<ThumbnailCache::Key> keys = ThumbnailCache::instance()->keys();
+            int removed = 0;
+            for (const ThumbnailCache::Key &key : keys) {
+                if (key.first == path) {
+                    ThumbnailCache::instance()->remove(key.first, key.second);
+                    ++removed;
+                }
+            }
+            qCDebug(logImageViewer) << "Rotation finished, cleared" << removed
+                                    << "thumbnail cache entries for" << path;
+            Q_EMIT requestReloadCurrentImage();
+            return;
+        }
         if (!ret && path == currentImage.source().toLocalFile()) {
             qCWarning(logImageViewer) << "Image rotation failed; restoring the image from disk:" << path;
             submitTimer.stop();
