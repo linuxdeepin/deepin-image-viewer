@@ -126,6 +126,14 @@
     </message>
 </context>
 <context>
+    <name>ImageEditController</name>
+    <message>
+        <location filename="../src/imageeditcontroller.cpp" line="121"/>
+        <source>-edited</source>
+        <translation>-編輯</translation>
+    </message>
+</context>
+<context>
     <name>InformationDialog</name>
     <message>
         <location filename="../qml/InformationDialog/InformationDialog.qml" line="74"/>
