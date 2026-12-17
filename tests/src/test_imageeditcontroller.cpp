@@ -797,7 +797,7 @@ TEST_F(ImageEditControllerTest, DefaultSaveUrl_PngSource_ReturnsEditedCopyName)
     const QUrl saveUrl = controller->defaultSaveUrl();
 
     // Assert
-    EXPECT_EQ(saveUrl.toLocalFile(), dir.filePath(QStringLiteral("photo-编辑.png")));
+    EXPECT_EQ(saveUrl.toLocalFile(), dir.filePath(QStringLiteral("photo-edited.png")));
     EXPECT_TRUE(saveUrl.isLocalFile());
 }
 
@@ -812,7 +812,7 @@ TEST_F(ImageEditControllerTest, DefaultSaveUrl_JpegSource_PreservesSuffix)
     const QUrl saveUrl = controller->defaultSaveUrl();
 
     // Assert
-    EXPECT_EQ(saveUrl.toLocalFile(), dir.filePath(QStringLiteral("pic-编辑.jpg")));
+    EXPECT_EQ(saveUrl.toLocalFile(), dir.filePath(QStringLiteral("pic-edited.jpg")));
     EXPECT_TRUE(saveUrl.toLocalFile().endsWith(QStringLiteral(".jpg")));
 }
 
