@@ -348,6 +348,11 @@
         <source>The file format must match the original image.</source>
         <translation>文件格式必须与原图一致。</translation>
     </message>
+    <message>
+        <location filename="../src/imageeditcontroller.cpp" line="121"/>
+        <source>-edited</source>
+        <translation>-编辑</translation>
+    </message>
 </context>
 <context>
     <name>InformationDialog</name>

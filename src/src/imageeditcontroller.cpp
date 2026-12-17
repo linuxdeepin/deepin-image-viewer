@@ -118,7 +118,8 @@ QUrl ImageEditController::defaultSaveUrl() const
 {
     QReadLocker locker(&m_lock);
     const QFileInfo sourceInfo(m_source.toLocalFile());
-    const QString fileName = sourceInfo.completeBaseName() + QStringLiteral("-编辑.") + sourceInfo.suffix();
+    // 后缀按界面语言翻译(中文 "-编辑", 英文 "-edited"), 不再硬编码中文
+    const QString fileName = sourceInfo.completeBaseName() + tr("-edited") + "." + sourceInfo.suffix();
     return QUrl::fromLocalFile(sourceInfo.dir().filePath(fileName));
 }
 
