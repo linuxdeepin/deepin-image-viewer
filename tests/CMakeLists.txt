@@ -128,3 +128,12 @@ add_custom_target(test
 
 ##'make test'命令依赖与我们的测试程序
 add_dependencies(test ${PROJECT_NAME_TEST})
+
+# ---- FreeimageQt5Plugin::capabilities() UT（4b76503e null device 分支） ----
+# 编译 qimage-plugins/libraw 源码到测试目标，使 FreeimageQt5Plugin 类可直接实例化。
+include_directories(${CMAKE_SOURCE_DIR}/qimage-plugins/libraw)
+target_sources(${PROJECT_NAME_TEST} PRIVATE
+    ${CMAKE_SOURCE_DIR}/qimage-plugins/libraw/main.cpp
+    ${CMAKE_SOURCE_DIR}/qimage-plugins/libraw/rawiohandler.cpp
+    ${CMAKE_SOURCE_DIR}/qimage-plugins/libraw/datastream.cpp
+)
