@@ -4,12 +4,12 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="781"/>
         <source>Fullscreen</source>
-        <translation>Fullskärm</translation>
+        <translation>Helskärm</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="785"/>
         <source>Exit fullscreen</source>
-        <translation>Avsluta fullskärm</translation>
+        <translation>Lämna helskärmsläget</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="789"/>
@@ -105,7 +105,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="881"/>
         <source>Display shortcuts</source>
-        <translation>Visa genvägar</translation>
+        <translation>Visa kortkommandon</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="889"/>
@@ -296,7 +296,7 @@
     <message>
         <location filename="../main.cpp" line="51"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisare är ett verktyg för att visa bilder med modernt gränssnitt och smidig prestanda.</translation>
+        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
     </message>
 </context>
 <context>
@@ -419,12 +419,12 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="38"/>
         <source>Fullscreen</source>
-        <translation>Fullskärm</translation>
+        <translation>Helskärm</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="38"/>
         <source>Exit fullscreen</source>
-        <translation>Avsluta fullskärm</translation>
+        <translation>Lämna helskärmsläget</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="57"/>
@@ -469,12 +469,12 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="231"/>
         <source>Show navigation window</source>
-        <translation>Visa navigeringsfönster</translation>
+        <translation>Visa navigeringsfönstret</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="231"/>
         <source>Hide navigation window</source>
-        <translation>Göm navigeringsfönster</translation>
+        <translation>Dölj navigeringsfönstret</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="243"/>
@@ -497,7 +497,7 @@
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="189"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisare är ett verktyg för att visa bilder med modernt gränssnitt och smidig prestanda.</translation>
+        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
     </message>
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="191"/>
