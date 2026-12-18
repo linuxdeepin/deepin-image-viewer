@@ -244,5 +244,17 @@ void ImageFileWatcher::onImageDirChanged(const QString &dir)
             ++itr;
         }
     }
+    // 检查缓存中的文件是否仍然存在（例如U盘卸载时 directoryChanged 触发但 fileChanged 可能不触发）
+    QStringList staleKeys;
+    for (auto it = cacheFileInfo.constBegin(); it != cacheFileInfo.constEnd(); ++it) {
+        if (!QFile::exists(it.key())) {
+            staleKeys << it.key();
+        }
+    }
+    for (const QString &staleKey : staleKeys) {
+        qCWarning(logImageViewer) << "Cached file no longer exists, notifying:" << staleKey;
+        onImageFileChanged(staleKey);
+        cacheFileInfo.remove(staleKey);
+    }
     qCDebug(logImageViewer) << "Directory change processing complete.";
 }
