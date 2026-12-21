@@ -32,7 +32,7 @@
     </message>
     <message>
         <source>Extract text</source>
-        <translation></translation>
+        <translation>Extrahera text</translation>
     </message>
     <message>
         <source>Slide show</source>
@@ -80,15 +80,15 @@
     </message>
     <message>
         <source>Zoom in</source>
-        <translation></translation>
+        <translation>Zooma in</translation>
     </message>
     <message>
         <source>Zoom out</source>
-        <translation></translation>
+        <translation>Zooma ut</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation></translation>
+        <translation>Öppna</translation>
     </message>
     <message>
         <source>Help</source>
@@ -103,7 +103,7 @@
     <name>QObject</name>
     <message>
         <source>Image Viewer</source>
-        <translation></translation>
+        <translation>Bildvisare</translation>
     </message>
     <message>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
