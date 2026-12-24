@@ -79,6 +79,7 @@ extern "C" void __gcov_dump(void);
 #include "imagesourcemodel.h"
 #include "pathviewproxymodel.h"
 #include "rotateimagehelper.h"
+#include "thumbnailcache.h"
 
 namespace {
 
@@ -217,6 +218,7 @@ class GlobalControlTest : public ::testing::Test {
 protected:
     void SetUp() override {
         stub.clear();
+        ThumbnailCache::instance()->clear();
         rotateFileCalls = 0;
         rotateFileAngles.clear();
         swapCalls = 0;
@@ -239,6 +241,7 @@ protected:
     void TearDown() override {
         delete ctrl;  // stub 仍生效，析构中的 submitImageChangeImmediately 不会写真实文件
         ctrl = nullptr;
+        ThumbnailCache::instance()->clear();
         stub.clear();
     }
 
@@ -1840,6 +1843,100 @@ TEST_F(GlobalControlTest, GlobalControl_RotationQueueFinished_MismatchedPathKeep
     EXPECT_EQ(spyRotate.count(), 0);
     EXPECT_EQ(ctrl->currentRotation(), 90);
     EXPECT_EQ(ctrl->currentSource(), urls.at(1));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// 分支清单（来源：GlobalControl 构造函数 rotationQueueFinished lambda，commit 77680060 新增 B1）
+// B1: ret == true → 遍历 ThumbnailCache 清除 path 对应全部条目 + emit requestReloadCurrentImage() + return
+//     | case: RotationQueueFinished_SuccessClearsThumbnailCacheAndEmitsReload
+//     | case: RotationQueueFinished_SuccessPreservesNonMatchingCacheEntries
+//     | case: RotationQueueFinished_SuccessMultipleFramesAllCleared
+//     | case: RotationQueueFinished_SuccessEmptyCacheStillEmitsReload
+// B2: !ret && path == currentImage.source() → 从磁盘恢复源（已有用例 FailedTaskRestoresSource 覆盖）
+// B3: !ret && path != currentImage.source() → 无操作（已有用例覆盖）
+
+TEST_F(GlobalControlTest, GlobalControl_RotationQueueFinished_SuccessClearsThumbnailCacheAndEmitsReload)
+{
+    // Arrange：加载图片并在 ThumbnailCache 中为当前图片路径添加缓存条目
+    const QList<QUrl> urls = loadThreeImages();
+    const QString path = urls.at(1).toLocalFile();
+    QImage testImg(10, 10, QImage::Format_ARGB32);
+    testImg.fill(Qt::red);
+    ThumbnailCache::instance()->add(path, 0, testImg);
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(path, 0));
+    QSignalSpy spyReload(ctrl, &GlobalControl::requestReloadCurrentImage);
+    QSignalSpy spyRotate(ctrl, &GlobalControl::requestRotateImage);
+
+    // Act：旋转队列完成且成功（ret=true）
+    Q_EMIT RotateImageHelper::instance()->rotationQueueFinished(path, true);
+
+    // Assert：缩略图缓存已清除，requestReloadCurrentImage 已发射，旋转未提交
+    EXPECT_FALSE(ThumbnailCache::instance()->contains(path, 0));
+    EXPECT_EQ(spyReload.count(), 1);
+    EXPECT_EQ(spyRotate.count(), 0);
+}
+
+TEST_F(GlobalControlTest, GlobalControl_RotationQueueFinished_SuccessPreservesNonMatchingCacheEntries)
+{
+    // Arrange：为当前路径和其他路径都添加缓存条目
+    const QList<QUrl> urls = loadThreeImages();
+    const QString path = urls.at(1).toLocalFile();
+    const QString otherPath = urls.at(0).toLocalFile();
+    QImage testImg(10, 10, QImage::Format_ARGB32);
+    testImg.fill(Qt::blue);
+    ThumbnailCache::instance()->add(path, 0, testImg);
+    ThumbnailCache::instance()->add(otherPath, 0, testImg);
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(path, 0));
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(otherPath, 0));
+    QSignalSpy spyReload(ctrl, &GlobalControl::requestReloadCurrentImage);
+
+    // Act：旋转队列完成且成功，路径为当前图
+    Q_EMIT RotateImageHelper::instance()->rotationQueueFinished(path, true);
+
+    // Assert：仅匹配路径的缓存被清除，其他路径保留；reload 信号已发射
+    EXPECT_FALSE(ThumbnailCache::instance()->contains(path, 0));
+    EXPECT_TRUE(ThumbnailCache::instance()->contains(otherPath, 0));
+    EXPECT_EQ(spyReload.count(), 1);
+}
+
+TEST_F(GlobalControlTest, GlobalControl_RotationQueueFinished_SuccessMultipleFramesAllCleared)
+{
+    // Arrange：为同一路径添加多个帧索引的缓存条目
+    const QList<QUrl> urls = loadThreeImages();
+    const QString path = urls.at(1).toLocalFile();
+    QImage testImg(8, 8, QImage::Format_ARGB32);
+    testImg.fill(Qt::green);
+    ThumbnailCache::instance()->add(path, 0, testImg);
+    ThumbnailCache::instance()->add(path, 1, testImg);
+    ThumbnailCache::instance()->add(path, 2, testImg);
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(path, 0));
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(path, 1));
+    ASSERT_TRUE(ThumbnailCache::instance()->contains(path, 2));
+    QSignalSpy spyReload(ctrl, &GlobalControl::requestReloadCurrentImage);
+
+    // Act：旋转队列完成且成功
+    Q_EMIT RotateImageHelper::instance()->rotationQueueFinished(path, true);
+
+    // Assert：所有帧索引的缓存均被清除；reload 信号已发射
+    EXPECT_FALSE(ThumbnailCache::instance()->contains(path, 0));
+    EXPECT_FALSE(ThumbnailCache::instance()->contains(path, 1));
+    EXPECT_FALSE(ThumbnailCache::instance()->contains(path, 2));
+    EXPECT_EQ(spyReload.count(), 1);
+}
+
+TEST_F(GlobalControlTest, GlobalControl_RotationQueueFinished_SuccessEmptyCacheStillEmitsReload)
+{
+    // Arrange：加载图片但 ThumbnailCache 中无任何条目
+    const QList<QUrl> urls = loadThreeImages();
+    const QString path = urls.at(1).toLocalFile();
+    ASSERT_FALSE(ThumbnailCache::instance()->contains(path, 0));
+    QSignalSpy spyReload(ctrl, &GlobalControl::requestReloadCurrentImage);
+
+    // Act：旋转队列完成且成功（缓存为空，遍历无匹配）
+    Q_EMIT RotateImageHelper::instance()->rotationQueueFinished(path, true);
+
+    // Assert：即使无缓存可清，仍发射 requestReloadCurrentImage
+    EXPECT_EQ(spyReload.count(), 1);
 }
 
 // ═══════════════════ 源码缺陷清单（fix/scan-defects 分支修复状态）═══════════════════
