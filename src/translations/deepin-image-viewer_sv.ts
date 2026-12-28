@@ -35,7 +35,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="805"/>
         <source>Delete</source>
-        <translation>Radera</translation>
+        <translation>Ta bort</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="809"/>
@@ -95,7 +95,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="873"/>
         <source>Image Viewing</source>
-        <translation>Bildvisare</translation>
+        <translation>Bildvisning</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="877"/>
@@ -105,7 +105,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="881"/>
         <source>Display shortcuts</source>
-        <translation>Visa kortkommandon</translation>
+        <translation>Visa snabbtangenter</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="889"/>
@@ -296,7 +296,7 @@
     <message>
         <location filename="../main.cpp" line="51"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
+        <translation>Bildvisaren är ett verktyg för att visa bilder med ett modernt gränssnitt och god prestanda.</translation>
     </message>
 </context>
 <context>
@@ -327,7 +327,7 @@
     <message>
         <location filename="../qml/Dialog/RemoveDialog.qml" line="71"/>
         <source>Cannot move &quot;%1&quot; to the trash. Do you want to permanently delete it?</source>
-        <translation>Det går inte att flytta ”%1” till papperskorgen. Vill du ta bort den permanent?</translation>
+        <translation>Det går inte att flytta ”%1” till papperskorgen. Vill du ta bort objektet permanent?</translation>
     </message>
     <message>
         <location filename="../qml/Dialog/RemoveDialog.qml" line="89"/>
@@ -411,7 +411,7 @@
     <message>
         <location filename="../qml/ThumbnailListView.qml" line="536"/>
         <source>Delete</source>
-        <translation>Radera</translation>
+        <translation>Ta bort</translation>
     </message>
 </context>
 <context>
@@ -454,7 +454,7 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="156"/>
         <source>Delete</source>
-        <translation>Radera</translation>
+        <translation>Ta bort</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="183"/>
@@ -497,7 +497,7 @@
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="189"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Bildvisaren har ett modernt gränssnitt och god prestanda.</translation>
+        <translation>Bildvisaren är ett verktyg för att visa bilder med ett modernt gränssnitt och god prestanda.</translation>
     </message>
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="191"/>
