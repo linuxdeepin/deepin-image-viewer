@@ -125,6 +125,9 @@
 
 #include <gtest/gtest.h>
 
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QGuiApplication>
 #include <QImage>
 #include <QPoint>
@@ -353,6 +356,19 @@ TEST_F(LiveTextAnalyzerTest, SetImage_NullImage_ForwardsEmptyMatrix)
 
 // ══════════════════════════ analyze ══════════════════════════
 
+// Qt 6 的 QSignalSpy 以 Qt::DirectConnection 记账，且 appendArgs 在 wait() 尚未进入
+// 事件循环（_looping 为假）时调用的 exitLoop() 是空操作；wait() 内的 origCount 又是
+// 进入时才取样。因此后台线程先于 spy.wait() 发出的信号会被 wait() 等满超时误报失败。
+// analyze 的 QtConcurrent 后台任务在空闲驱动下几乎必然先于 wait() 完成 emit，
+// 故改用事件驱动等待：信号已到达立即通过，未到达则驱动事件循环直至到达或超时。
+void waitForSpySignal(QSignalSpy &spy, int timeoutMs)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (spy.count() == 0 && !timer.hasExpired(timeoutMs))
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+}
+
 TEST_F(LiveTextAnalyzerTest, Analyze_IdleDriver_EmitsFinishedWithTrueAndToken)
 {
     // Arrange: 驱动空闲（runningCountdown=0 → 首次 isRunning 即假），识别成功
@@ -363,7 +379,7 @@ TEST_F(LiveTextAnalyzerTest, Analyze_IdleDriver_EmitsFinishedWithTrueAndToken)
     obj->analyze(QStringLiteral("tok-alpha"));
 
     // Assert  // analyze B1(0 次自旋)/B2(true)：发信号(true, tok-alpha)
-    ASSERT_TRUE(spy.wait(10000));
+    waitForSpySignal(spy, 10000);
     EXPECT_EQ(spy.count(), 1);
     ASSERT_EQ(spy.at(0).count(), 2);
     EXPECT_TRUE(spy.at(0).at(0).toBool());
@@ -383,7 +399,7 @@ TEST_F(LiveTextAnalyzerTest, Analyze_BusyDriverSpinThenResult_EmitsFalse)
     obj->analyze(QStringLiteral("tok-beta"));
 
     // Assert  // analyze B1(2 次迭代)/B2(false)：共 3 次 isRunning（真真假）后发信号(false, tok-beta)
-    ASSERT_TRUE(spy.wait(10000));
+    waitForSpySignal(spy, 10000);
     EXPECT_EQ(spy.count(), 1);
     EXPECT_FALSE(spy.at(0).at(0).toBool());
     EXPECT_EQ(spy.at(0).at(1).toString(), QStringLiteral("tok-beta"));
