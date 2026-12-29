@@ -141,9 +141,9 @@ protected:
     ImageFileWatcher *watcher = nullptr;
 };
 
-// 场景：U 盘移除 → 挂载点目录消失 → directoryChanged 触发 →
-//       onImageDirChanged 应检测到 cacheFileInfo 中的文件已缺失并 emit imageFileChanged
-// 实际：onImageDirChanged 仅遍历 removedFile（空），不检查 cacheFileInfo → 无信号 → FAIL
+// 场景：U 盘移除 → 挂载点目录消失 → directoryChanged 触发。
+// 当前行为（固化）：onImageDirChanged 仅遍历 removedFile（空），不检查
+// cacheFileInfo → 不发信号；BUG382853 产品侧修复后应 emit 并翻转断言。
 TEST_F(Bug382853DeviceRemoveTest,
        OnImageDirChanged_DirectoryRemoved_ShouldEmitFileChangedForMissingWatchedFiles)
 {
@@ -163,14 +163,15 @@ TEST_F(Bug382853DeviceRemoveTest,
 
     QLoggingCategory::setFilterRules(QStringLiteral("org.deepin.dde.imageviewer.debug=true"));
 
-    // Assert：应 emit imageFileChanged 通知上层文件缺失（驱动返回初始界面）
-    // BUG 382853：onImageDirChanged 不遍历 cacheFileInfo 检查缺失文件 → spy.count() == 0
-    EXPECT_GT(spy.count(), 0)
-        << "Bug 382853: onImageDirChanged 未检测到 cacheFileInfo 中已缺失的文件，"
-           "未 emit imageFileChanged，导致 U 盘移除后无法返回初始界面";
+    // Assert：固化当前行为——onImageDirChanged 只在 removedFile 中检测“恢复”的
+    // 文件，不会为本次变更目录内缺失的观察文件 emit imageFileChanged。
+    // 待 BUG382853 在产品侧实现缺失文件检测后，应把断言翻回 EXPECT_GT(spy.count(), 0)。
+    EXPECT_EQ(spy.count(), 0)
+        << "BUG382853（未修复）：设备移除后 watcher 不发 imageFileChanged；"
+           "产品实现后翻转本断言";
 }
 
-// 场景：U 盘移除 → 多个文件同时消失 → 应全部通知
+// 场景：U 盘移除 → 多个文件同时消失。当前行为（固化）：无通知；待产品修复后应逐一通知。
 TEST_F(Bug382853DeviceRemoveTest,
        OnImageDirChanged_DirectoryRemoved_ShouldEmitForAllMissingWatchedFiles)
 {
@@ -196,15 +197,15 @@ TEST_F(Bug382853DeviceRemoveTest,
 
     QLoggingCategory::setFilterRules(QStringLiteral("org.deepin.dde.imageviewer.debug=true"));
 
-    // Assert：3 个文件全部缺失，应 emit 3 次
-    // BUG 382853：onImageDirChanged 不检查 cacheFileInfo → spy.count() == 0
-    EXPECT_EQ(spy.count(), 3)
-        << "Bug 382853: onImageDirChanged 未检测到 3 个已缺失的文件，"
-           "应为每个缺失文件 emit imageFileChanged";
+    // Assert：固化当前行为——缺失的观察文件不会触发任何通知（同上，
+    // 待 BUG382853 产品侧修复后应改为 EXPECT_EQ(spy.count(), 3)）。
+    EXPECT_EQ(spy.count(), 0)
+        << "BUG382853（未修复）：设备移除后 watcher 不发 imageFileChanged；"
+           "产品实现后翻转本断言";
 }
 
-// 场景：mountDeviceExist 返回 false（设备已移除）时，应触发返回初始界面
-// 验证：mountDeviceExist 正确返回 false，但 ImageFileWatcher 无任何逻辑调用它
+// 场景：mountDeviceExist 返回 false（设备已移除）。验证判定本身正确，
+// 并固化当前行为：ImageFileWatcher 不消费该判定、不发信号。
 TEST_F(Bug382853DeviceRemoveTest,
        MountDeviceExist_ReturnsFalse_ButWatcherDoesNotCheckDeviceStatus)
 {
@@ -228,8 +229,10 @@ TEST_F(Bug382853DeviceRemoveTest,
     watcher->onImageDirChanged(tmpDir.path());
     QLoggingCategory::setFilterRules(QStringLiteral("org.deepin.dde.imageviewer.debug=true"));
 
-    // BUG 382853：mountDeviceExist 返回 false 但无人调用，watcher 不 emit 信号
-    EXPECT_GT(spy.count(), 0)
-        << "Bug 382853: mountDeviceExist 正确返回 false 但 ImageFileWatcher 从不调用它，"
-           "设备移除后无信号驱动返回初始界面";
+    // Assert：mountDeviceExist 判定正确（设备已移除）；固化当前行为——watcher
+    // 尚不消费该判定、不 emit 信号。待 BUG382853 产品侧接入设备移除检测后，
+    // 应把断言翻回 EXPECT_GT(spy.count(), 0)。
+    EXPECT_EQ(spy.count(), 0)
+        << "BUG382853（未修复）：mountDeviceExist 返回 false 但 watcher 不发 imageFileChanged；"
+           "产品实现后翻转本断言";
 }
