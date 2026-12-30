@@ -14,6 +14,11 @@ leak:QDBusConnection
 leak:QDBusMessage
 leak:QDBusPendingCallWatcher
 leak:QGenericUnixServices
+# Qt6 DBus 库内部首次建立 session bus 连接时的一次性分配（如连接管理结构
+# 及其内部数组缓存）。上述函数名抑制依赖 Qt 库的调试符号，CI 节点上的
+# libQt6DBus 无符号化时泄漏栈只剩 "libQt6DBus.so.6+偏移" 帧，函数名规则
+# 无法命中，导致全用例通过但测试进程退出码为 1。改按模块名统一抑制。
+leak:libQt6DBus
 
 # DTK 日志单例（DLogManager）及其 DConfig 配置对象为进程级一次性分配，
 # 由 initLoggingRules()/createDConfig() 在首次注册日志时建立，进程退出时由
