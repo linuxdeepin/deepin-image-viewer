@@ -115,7 +115,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="897"/>
         <source>Select all</source>
-        <translation>Zaznacz wszystkie</translation>
+        <translation>Zaznacz wszystko</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="905"/>
