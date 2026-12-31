@@ -254,7 +254,7 @@
     <message>
         <location filename="../qml/MainStack.qml" line="129"/>
         <source>Select pictures</source>
-        <translation>Zaznacz zdjęcia</translation>
+        <translation>Wybierz zdjęcia</translation>
     </message>
 </context>
 <context>
