@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="pl">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="pl">
 <context>
     <name>FileControl</name>
     <message>
@@ -298,7 +296,7 @@
     <message>
         <location filename="../main.cpp" line="51"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Przeglądarka obrazów to narzędzie do przeglądania zdjęć z modnym interfejsem i płynną wydajnością.</translation>
+        <translation>Przeglądarka obrazów to program do przeglądania zdjęć posiadający nowoczesny interfejs i płynną wydajność.</translation>
     </message>
 </context>
 <context>
@@ -499,7 +497,7 @@
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="189"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Przeglądarka obrazów to narzędzie do przeglądania zdjęć z modnym interfejsem i płynną wydajnością.</translation>
+        <translation>Przeglądarka obrazów to program do przeglądania zdjęć posiadający nowoczesny interfejs i płynną wydajność.</translation>
     </message>
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="191"/>
