@@ -50,7 +50,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="817"/>
         <source>Set as wallpaper</source>
-        <translation>Ustaw jako tło pulpitu</translation>
+        <translation>Ustaw jako tapetę</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="821"/>
@@ -479,7 +479,7 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="243"/>
         <source>Set as wallpaper</source>
-        <translation>Ustaw jako tło pulpitu</translation>
+        <translation>Ustaw jako tapetę</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="263"/>
