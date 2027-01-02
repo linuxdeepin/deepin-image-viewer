@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="pl">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="pl">
 <context>
     <name>FileControl</name>
     <message>
@@ -52,7 +50,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="817"/>
         <source>Set as wallpaper</source>
-        <translation>Ustaw jako tło pulpitu</translation>
+        <translation>Ustaw jako tapetę</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="821"/>
@@ -117,7 +115,7 @@
     <message>
         <location filename="../src/filecontrol.cpp" line="897"/>
         <source>Select all</source>
-        <translation>Zaznacz wszystkie</translation>
+        <translation>Zaznacz wszystko</translation>
     </message>
     <message>
         <location filename="../src/filecontrol.cpp" line="905"/>
@@ -256,7 +254,7 @@
     <message>
         <location filename="../qml/MainStack.qml" line="129"/>
         <source>Select pictures</source>
-        <translation>Zaznacz zdjęcia</translation>
+        <translation>Wybierz zdjęcia</translation>
     </message>
 </context>
 <context>
@@ -298,7 +296,7 @@
     <message>
         <location filename="../main.cpp" line="51"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Przeglądarka obrazów to narzędzie do przeglądania zdjęć z modnym interfejsem i płynną wydajnością.</translation>
+        <translation>Przeglądarka obrazów to program do przeglądania zdjęć posiadający nowoczesny interfejs i płynną wydajność.</translation>
     </message>
 </context>
 <context>
@@ -329,7 +327,7 @@
     <message>
         <location filename="../qml/Dialog/RemoveDialog.qml" line="71"/>
         <source>Cannot move &quot;%1&quot; to the trash. Do you want to permanently delete it?</source>
-        <translation>Nie można przenieść &quot;%1&quot; do kosza. Czy usunąć plik permanentnie?</translation>
+        <translation>Nie można przenieść &quot;%1&quot; do kosza. Czy trwale usunąć plik?</translation>
     </message>
     <message>
         <location filename="../qml/Dialog/RemoveDialog.qml" line="89"/>
@@ -481,7 +479,7 @@
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="243"/>
         <source>Set as wallpaper</source>
-        <translation>Ustaw jako tło pulpitu</translation>
+        <translation>Ustaw jako tapetę</translation>
     </message>
     <message>
         <location filename="../qml/ViewRightMenu.qml" line="263"/>
@@ -499,7 +497,7 @@
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="189"/>
         <source>Image Viewer is an image viewing tool with fashion interface and smooth performance.</source>
-        <translation>Przeglądarka obrazów to narzędzie do przeglądania zdjęć z modnym interfejsem i płynną wydajnością.</translation>
+        <translation>Przeglądarka obrazów to program do przeglądania zdjęć posiadający nowoczesny interfejs i płynną wydajność.</translation>
     </message>
     <message>
         <location filename="../qml/ViewTopTitle.qml" line="191"/>
